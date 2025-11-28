@@ -1,5 +1,7 @@
 package com.lucasmartins.projetoweb.controller.dto;
 
+import java.util.List;
+
 public class TurmaDto {
 
     private int id;
@@ -9,6 +11,16 @@ public class TurmaDto {
     private String curso;
 
     private String periodo;
+
+    private List<AlunoDto> alunos;
+
+    public List<AlunoDto> getAlunos() {
+        return alunos;
+    }
+
+    public void setAlunos(List<AlunoDto> alunos) {
+        this.alunos = alunos;
+    }
 
 
     public int getId() {

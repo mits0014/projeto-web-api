@@ -9,5 +9,4 @@ class ProjetowebApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
 }

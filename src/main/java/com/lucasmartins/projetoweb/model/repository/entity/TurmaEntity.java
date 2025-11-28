@@ -9,7 +9,7 @@ import java.util.List;
 public class TurmaEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE)
     private int id;
 
     @Column(name = "nome_da_turma")

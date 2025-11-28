@@ -1,11 +1,17 @@
 package com.lucasmartins.projetoweb.service;
 
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.lucasmartins.projetoweb.controller.dto.AlunoDto;
 import com.lucasmartins.projetoweb.controller.dto.TurmaDto;
 import com.lucasmartins.projetoweb.model.repository.TurmaRepository;
+import com.lucasmartins.projetoweb.model.repository.entity.AlunoEntity;
 import com.lucasmartins.projetoweb.model.repository.entity.TurmaEntity;
-import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class TurmaService {
@@ -16,21 +22,54 @@ public class TurmaService {
         this.turmaRepository = turmaRepository;
     }
 
+    @Transactional 
     public TurmaDto cadastrarTurma(TurmaDto turmaDto) {
-        final TurmaEntity turmaEntity = new TurmaEntity();
+      
+        TurmaEntity turmaEntity = new TurmaEntity();
         turmaEntity.setNome(turmaDto.getNome());
         turmaEntity.setCurso(turmaDto.getCurso());
         turmaEntity.setPeriodo(turmaDto.getPeriodo());
 
-        final TurmaEntity turmaCadastrada = turmaRepository.save(turmaEntity);
+        if (turmaDto.getAlunos() != null) {
+            List<AlunoEntity> alunosEntities = turmaDto.getAlunos().stream()
+                    .map(alunoDto -> {
+                        AlunoEntity alunoEntity = new AlunoEntity();
+                        alunoEntity.setNome(alunoDto.getNome());
+                    
+                        alunoEntity.setTurma(turmaEntity);
+                        return alunoEntity;
+                    }).collect(Collectors.toList());
+            
+   
+            turmaEntity.setAlunos(alunosEntities);
+        }
 
-        final TurmaDto turmaDtoCadastrada = new TurmaDto();
-        turmaDtoCadastrada.setId(turmaCadastrada.getId());
-        turmaDtoCadastrada.setNome(turmaCadastrada.getNome());
-        turmaDtoCadastrada.setCurso(turmaCadastrada.getCurso());
-        turmaDtoCadastrada.setPeriodo(turmaCadastrada.getPeriodo());
+        
+        TurmaEntity turmaCadastrada = turmaRepository.save(turmaEntity);
 
-        return turmaDtoCadastrada;
+      
+        return converterParaDto(turmaCadastrada);
+    }
+    
+ 
+    private TurmaDto converterParaDto(TurmaEntity entity) {
+        TurmaDto dto = new TurmaDto();
+        dto.setId(entity.getId());
+        dto.setNome(entity.getNome());
+        dto.setCurso(entity.getCurso());
+        dto.setPeriodo(entity.getPeriodo());
+
+        if (entity.getAlunos() != null) {
+            List<AlunoDto> alunosDto = entity.getAlunos().stream()
+                    .map(alunoEntity -> {
+                        AlunoDto alunoDto = new AlunoDto();
+                        alunoDto.setId(alunoEntity.getId());
+                        alunoDto.setNome(alunoEntity.getNome());
+                        return alunoDto;
+                    }).collect(Collectors.toList());
+            dto.setAlunos(alunosDto);
+        }
+        return dto;
     }
 
     public TurmaDto findById(int turmaId) {
@@ -61,4 +100,6 @@ public class TurmaService {
 
         return turmaDto;
     }
+   
+
 }
